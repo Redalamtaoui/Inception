@@ -1,0 +1,111 @@
+services:
+  mariadb:
+    container_name: mariadb
+    build: ./requirements/mariadb/
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb:/var/lib/mysql
+    networks:
+      - my_net
+    restart: always
+    env_file:
+      - .env
+  redis:
+    container_name: redis
+    build: ./requirements/redis/
+    ports:
+      - "6379:6379"
+    networks:
+      - my_net
+    restart: always
+    env_file:
+      - .env
+  wordpress:
+    container_name: wordpress
+    build: ./requirements/wordpress/
+    depends_on:
+      - mariadb
+      - redis
+    ports:
+      - "9000:9000"
+    volumes:
+      - shared:/var/www/html/
+    networks:
+      - my_net
+    restart: always
+    env_file:
+      - .env
+  adminer:
+    container_name: adminer
+    build: ./requirements/adminer/
+    ports:
+      - "8080:8080"
+    networks:
+      - my_net
+    restart: always
+    env_file:
+      - .env
+  speedtest:
+    container_name: speedtest
+    build: ./requirements/speedtest/
+    ports:
+      - "9001:80"
+    restart: always
+    env_file:
+      - .env
+  website:
+    container_name: website
+    build: ./requirements/website/
+    ports:
+      - "9002:80"
+    networks:
+      - my_net
+    restart: always
+    env_file:
+      - .env
+  nginx:
+    container_name: nginx
+    build: ./requirements/nginx/
+    ports:
+      - "443:443"
+    depends_on:
+      - wordpress
+    volumes:
+      - shared:/var/www/html/
+    networks:
+      - my_net
+    restart: always
+    env_file:
+      - .env
+  ftp:
+    container_name: ftp
+    build: ./requirements/ftp/
+    ports:
+      - "21:21"
+      - "30000-30010:30000-30010"
+    volumes:
+      - shared:/var/www/html/
+    networks:
+      - my_net
+    restart: always
+    env_file:
+      - .env
+
+volumes:
+  mariadb:
+    driver: local
+    driver_opts:
+      type: none
+      device: /home/rlamtaou/data/mariadb
+      o: bind
+  shared:
+    driver: local
+    driver_opts:
+      type: none
+      device: /home/rlamtaou/data/wordpress
+      o: bind
+
+
+networks:
+  my_net:
